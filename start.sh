@@ -9,6 +9,7 @@
 # 用法:
 #   ./start.sh                       # 默认用 01-EM-OV-TLS-CA-G3C (d=4)
 #   ./start.sh 06-EM-DV-TLS-CA-G3B   # 指定某张泄露CA
+#   ./start.sh [CA目录] --help       # 后续选项透传给 mitmweb
 #   PROXY_PORT=28888 WEB_PORT=28080 SOCKS_PORT=28082 ./start.sh
 #   SSL_VERIFY=1 ./start.sh          # 恢复对上游证书的校验
 #   WEB_PASSWORD=mysecret ./start.sh # 自定义 Web UI 固定 token（见下）
@@ -25,7 +26,12 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-CA_DIR="${1:-01-EM-OV-TLS-CA-G3C}"
+CA_DIR="01-EM-OV-TLS-CA-G3C"
+# 第一个非选项参数是 CA 目录，消费后只将剩余参数传给 mitmweb。
+if [ "$#" -gt 0 ] && [[ "$1" != -* ]]; then
+  CA_DIR="${1:-$CA_DIR}"
+  shift
+fi
 PROXY_PORT="${PROXY_PORT:-28081}"
 WEB_PORT="${WEB_PORT:-28080}"
 # SOCKS5 代理端口（默认 28082）。很多 app 的自建网络库（如阿里网络库/accs）
